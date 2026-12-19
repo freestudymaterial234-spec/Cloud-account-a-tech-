@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Acelinks UI Clone</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #07070b;
+      --card: #111218;
+      --card-2: #161821;
+      --border: #232634;
+      --text: #f3f4f8;
+      --muted: #8c92a4;
+      --accent: #6c63ff;
+      --accent-2: #8a7dff;
+      --ok: #22c55e;
+      --ok-bg: rgba(34, 197, 94, 0.14);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 76px; }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px; background: rgba(7,7,11,0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 17px; }
+    .status { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+    .container { max-width: 520px; margin: 0 auto; padding: 16px; }
+    .page { display: none; }
+    .page.active { display: block; }
+    .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .btn {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 12px; border-radius: 10px; font-size: 13px; cursor: pointer;
+    }
+    .btn-primary { background: var(--accent); border-color: var(--accent); font-weight: 600; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+    }
+    .label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .val { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; }
+    .chart-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .controls { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; margin-bottom: 12px; }
+    input, select {
+      width: 100%; background: var(--card); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; font-size: 13px; outline: none;
+    }
+    .acct-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; margin-bottom: 12px;
+    }
+    .acct-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .badge { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: var(--ok-bg); color: var(--ok); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 12px; font-size: 12px; }
+    .actions { display: flex; gap: 8px; }
+    .row-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 0; border-bottom: 1px solid var(--border);
+    }
+    .row-item:last-child { border-bottom: none; }
+    .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      background: #0c0d13; border-top: 1px solid var(--border); padding: 8px 4px;
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted); font-size: 11px;
+      display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;
+    }
+    .nav-btn.active { color: var(--accent-2); font-weight: 600; }
+    .toast {
+      position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%);
+      background: #1f2333; color: #fff; border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 10px; font-size: 12px; display: none; z-index: 50;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">Acelinks</div>
+    <div class="status"><span class="dot"></span>Service healthy · Member</div>
+  </div>
+
+  <div class="container">
+    <!-- Dashboard -->
+    <section id="page-dashboard" class="page active">
+      <div class="header-row">
+        <h2>Dashboard</h2>
+        <button class="btn" onclick="showToast('User guide opened')">User guide</button>
+      </div>
+      <div class="grid-2">
+        <div class="card"><div class="label">Google account</div><div class="val" id="dash-count">41</div></div>
+        <div class="card"><div class="label">Total usage</div><div class="val">$11266.18</div></div>
+        <div class="card"><div class="label">Today usage</div><div class="val">$145.91</div></div>
+        <div class="card"><div class="label">Settled usage</div><div class="val">$11120.27</div></div>
+      </div>
+      <div class="chart-wrap">
+        <div class="label">Channel usage over the last 7 days</div>
+        <canvas id="usageChart" height="190"></canvas>
+      </div>
+    </section>
+
+    <!-- Accounts -->
+    <section id="page-accounts" class="page">
+      <div class="controls">
+        <input id="searchInput" type="text" placeholder="Search Google account" oninput="renderAccounts()" />
+        <select id="statusFilter" onchange="renderAccounts()">
+          <option value="all">All statuses</option>
+          <option value="Normal">Normal</option>
+        </select>
+      </div>
+      <div id="accountsList"></div>
+    </section>
+
+    <!-- Profiles -->
+    <section id="page-profiles" class="page">
+      <div class="card">
+        <h3 style="margin-bottom:8px;">My profiles</h3>
+        <p class="sub">Default proxy & member configuration synced locally.</p>
+      </div>
+    </section>
+
+    <!-- Settlements -->
+    <section id="page-settlements" class="page">
+      <div class="grid-2">
+        <div class="card"><div class="label">Historical usage</div><div class="val" style="font-size:20px;">$11266.18</div></div>
+        <div class="card"><div class="label">Settled usage</div><div class="val" style="font-size:20px;">$11120.27</div></div>
+      </div>
+      <div class="card" style="margin-bottom:12px;">
+        <div class="label">Unsettled usage</div>
+        <div class="val" style="font-size:20px;">$145.91</div>
+      </div>
+      <div class="card">
+        <div class="label" style="margin-bottom:6px;">Daily settlement records</div>
+        <div id="settlementsList"></div>
+      </div>
+    </section>
+
+    <!-- Model gaps -->
+    <section id="page-gaps" class="page">
+      <div class="card">
+        <h3 style="margin-bottom:8px;">Model gaps</h3>
+        <p class="sub">No active quota mismatches detected.</p>
+      </div>
+    </section>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-page="dashboard" onclick="switchPage(this)">Dashboard</button>
+    <button class="nav-btn" data-page="accounts" onclick="switchPage(this)">Google accoun...</button>
+    <button class="nav-btn" data-page="profiles" onclick="switchPage(this)">My profiles</button>
+    <button class="nav-btn" data-page="settlements" onclick="switchPage(this)">Settlements</button>
+    <button class="nav-btn" data-page="gaps" onclick="switchPage(this)">Model gaps</button>
+  </nav>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const accounts = [
+      { email: "abhishekmore2034@gmail.com", status: "Normal", total: "$184.10", today: "$18.37", deployed: "2026.12.13 22:09" },
+      { email: "aditarane0874@gmail.com", status: "Normal", total: "$203.91", today: "$26.46", deployed: "2026.12.13 22:07" },
+      { email: "raelmasti@gmail.com", status: "Normal", total: "$170.43", today: "$22.60", deployed: "2026.12.13 22:06" }
+    ];
+
+    const settlements = [
+      ["2026-12-16", "$145.91"],
+      ["2026-12-15", "$473.12"],
+      ["2026-12-14", "$568.47"],
+      ["2026-12-13", "$452.24"],
+      ["2026-12-12", "$1678.44"],
+      ["2026-12-11", "$573.99"],
+      ["2026-12-10", "$2351.57"],
+      ["2026-12-09", "$1044.01"],
+      ["2026-12-08", "$1197.44"]
+    ];
+
+    function switchPage(btn) {
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const page = btn.dataset.page;
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.getElementById("page-" + page).classList.add("active");
+    }
+
+    function renderAccounts() {
+      const q = (document.getElementById("searchInput").value || "").toLowerCase();
+      const st = document.getElementById("statusFilter").value;
+      const list = document.getElementById("accountsList");
+      const filtered = accounts.filter(a =>
+        a.email.toLowerCase().includes(q) && (st === "all" || a.status === st)
+      );
+      list.innerHTML = filtered.map(a => `
+        <div class="acct-card">
+          <div class="acct-top">
+            <strong>${a.email}</strong>
+            <span class="badge">${a.status}</span>
+          </div>
+          <div class="metrics">
+            <div><div class="sub">Total usage</div><div>${a.total}</div></div>
+            <div><div class="sub">Today usage</div><div>${a.today}</div></div>
+            <div><div class="sub">Deployed at</div><div>${a.deployed}</div></div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary" onclick="showToast('Deploying ' + '${a.email}')">Deploy</button>
+            <button class="btn" onclick="showToast('Proxy switched for ' + '${a.email}')">Switch proxy</button>
+          </div>
+        </div>
+      `).join("") || `<div class="card sub">No matching accounts.</div>`;
+    }
+
+    function renderSettlements() {
+      document.getElementById("settlementsList").innerHTML = settlements.map(([d, amt]) => `
+        <div class="row-item">
+          <div>
+            <div>${d}</div>
+            <div class="sub">${d}T00:00:00+08:00</div>
+          </div>
+          <strong>${amt}</strong>
+        </div>
+      `).join("");
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => (t.style.display = "none"), 2000);
+    }
+
+    new Chart(document.getElementById("usageChart"), {
+      type: "bar",
+      data: {
+        labels: ["12-10", "12-11", "12-12", "12-13", "12-14", "12-15", "12-16"],
+        datasets: [{
+          data: [2351.57, 573.99, 1678.44, 452.24, 568.47, 473.12, 145.91],
+          backgroundColor: "#6c63ff",
+          borderRadius: 6
+        }]
+      },
+      options: {
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { ticks: { color: "#8c92a4" }, grid: { display: false } },
+          y: { ticks: { color: "#8c92a4" }, grid: { color: "#232634" } }
+        }
+      }
+    });
+
+    renderAccounts();
+    renderSettlements();
+  </script>
+</body>
+</html>
